@@ -1,4 +1,4 @@
-# Password Strength Analyzer - Week 14
+# Password Strength Analyzer - Week 15
 # ITIA 1510 - Cybersecurity Automation
 
 import json
@@ -155,6 +155,47 @@ def find_planted_lines(filepath):
                 })
 
     return suspicious_lines
+
+
+# WEEK 15: MEASURE ACCOUNT NAME VALIDATION
+
+def measure_validator(filepath):
+    """Measure how many planted account names the validator blocks."""
+
+    tested = 0
+    blocked = 0
+    got_through = []
+
+    with open(filepath, "r") as f:
+        for line in f:
+            name = line.strip()
+
+            # Ignore blank lines because they are not account names to test.
+            if name == "":
+                continue
+
+            tested += 1
+
+            if not is_valid_account_name(name):
+                blocked += 1
+            else:
+                # Keep the actual accepted names, not just a count, so the
+                # report shows exactly which planted names passed validation.
+                got_through.append(name)
+
+    if tested == 0:
+        percent_blocked = 0
+    else:
+        # round() converts the percentage to a whole number (for example,
+        # 2 out of 3 blocked becomes 67 instead of 66.666...).
+        percent_blocked = round(100 * blocked / tested)
+
+    return {
+        "tested": tested,
+        "blocked": blocked,
+        "percent_blocked": percent_blocked,
+        "got_through": got_through
+    }
 
 
 # WEEK 11: BREACH VERDICTS
@@ -580,3 +621,11 @@ if __name__ == "__main__":
 
     with open("suspicious_lines.json", "w") as f:
         json.dump(suspicious, f, indent=2)
+
+    # WEEK 15: MEASURE THE ACCOUNT NAME VALIDATOR AGAINST ATTACKS.
+    defense_report = measure_validator("attacks.txt")
+
+    with open("defense_report.json", "w") as f:
+        json.dump(defense_report, f, indent=2)
+
+    print(json.dumps(defense_report, indent=2))
